@@ -1,0 +1,33 @@
+name: Build GridInventory AutoSort
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'autosort.patch.gz.b64'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply AutoSort patch
+        if: hashFiles('autosort.patch.gz.b64') != ''
+        shell: bash
+        run: |
+          base64 -d autosort.patch.gz.b64 | gunzip > autosort.patch
+          git apply --check autosort.patch
+          git apply autosort.patch
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Configure and Build
+        shell: cmd
+        run: |
+          cmake -S plugin -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DVCPKG_TARGET_TRIPLET=x64-windows-static -DCMAKE_TOOLCHAIN_FILE=%VCPKG_INSTALLATION_ROOT%\scripts\buildsystems\vcpkg.cmake
+          cmake --build build --config Release
+      - name: Upload DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: GridInventory-AutoSort
+          path: build/GridInventory.dll
