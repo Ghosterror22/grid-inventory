@@ -19,6 +19,8 @@ jobs:
           git apply --check autosort.patch
           git apply autosort.patch
           sed -i 's/"spdlog",/{ "name": "spdlog", "features": ["wchar"] },/' plugin/vcpkg.json
+          sed -i 's/menu->depthPriority = 11;/menu->depthPriority = static_cast<RE::UI_DEPTH_PRIORITY>(11);/' plugin/src/ui/GridMenu.cpp
+          sed -i 's/m->depthPriority = 12;/m->depthPriority = static_cast<RE::UI_DEPTH_PRIORITY>(12);/' plugin/src/ui/Wheeler.cpp
       - uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
